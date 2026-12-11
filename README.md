@@ -23,7 +23,6 @@ the source tree.
 
 Continuous integration:
 * GitHub Actions: [![CI](https://github.com/siemens/efibootguard/actions/workflows/main.yaml/badge.svg?branch=master)](https://github.com/siemens/efibootguard/actions/workflows/main.yaml)
-* Coverity: ![[coverity]](https://img.shields.io/coverity/scan/13885.svg)
 
 ## Watchdog support ##
 
