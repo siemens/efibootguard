@@ -32,8 +32,11 @@ jobs:
           - arm
           - riscv64
           - cppcheck
+        distro_image:
+          - debian:stable
+          - debian:testing
     container:
-      image: debian:trixie
+      image: ${{ matrix.distro_image }}
       options: --privileged
     steps:
       - name: Install common dependencies
