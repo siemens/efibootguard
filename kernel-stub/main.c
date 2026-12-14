@@ -173,7 +173,7 @@ EFI_STATUS efi_main(EFI_HANDLE image_handle, EFI_SYSTEM_TABLE *system_table)
 
 	kernel_pages = EFI_SIZE_TO_PAGES(pe_header->Opt.SizeOfImage +
 					 pe_header->Opt.SectionAlignment);
-	status = BS->AllocatePages(AllocateAnyPages, EfiLoaderData,
+	status = BS->AllocatePages(AllocateAnyPages, EfiLoaderCode,
 				   kernel_pages, &kernel_buffer);
 	if (EFI_ERROR(status)) {
 		ERROR(L"Could not allocate memory for kernel image\n");
