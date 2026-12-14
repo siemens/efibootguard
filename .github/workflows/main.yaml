@@ -22,7 +22,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         target:
@@ -32,7 +32,17 @@ jobs:
           - arm
           - riscv64
           - cppcheck
+    container:
+      image: debian:trixie
+      options: --privileged
     steps:
+      - name: Install common dependencies
+        run: |
+          apt-get update
+          apt-get install --no-install-recommends -y \
+              git ca-certificates \
+              autoconf autoconf-archive automake libtool make \
+              python3-minimal python3-shtab
       - name: Checkout
         uses: actions/checkout@v6
         with:
@@ -41,83 +51,53 @@ jobs:
       - name: Install amd64 dependencies
         if: ${{ matrix.target == 'amd64' || matrix.target == 'cppcheck' }}
         run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends \
-              autoconf-archive gcc-multilib gnu-efi libpci-dev check \
+          apt-get install --no-install-recommends -y \
+              build-essential pkg-config gnu-efi libpci-dev check \
               bats libarchive-zip-perl valgrind
       - name: Install i386 dependencies
         if: ${{ matrix.target == 'i386' }}
         run: |
-          sudo dpkg --add-architecture i386
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends \
-              autoconf-archive gcc-multilib gnu-efi \
+          dpkg --add-architecture i386
+          apt-get update
+          apt-get install --no-install-recommends -y \
+              build-essential gcc-multilib pkg-config gnu-efi \
               libpci-dev:i386 check:i386
       - name: Install arm64 dependencies
         if: ${{ matrix.target == 'arm64' }}
         run: |
-          sudo dpkg --add-architecture arm64
-          sudo sed -i 's/\(^Signed-By:.*\)/\1\nArchitectures: amd64/g' /etc/apt/sources.list.d/ubuntu.sources
-          sudo sh -c "cat <<EOF > /etc/apt/sources.list.d/ports.sources
-          Types: deb
-          URIs: http://ports.ubuntu.com/ubuntu-ports/
-          Suites: noble noble-updates noble-security
-          Components: main restricted universe multiverse
-          Architectures: arm64
-          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
-          EOF"
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends \
-              autoconf-archive gcc-aarch64-linux-gnu libc6-dev-arm64-cross \
-              gnu-efi:arm64 libpci-dev:arm64 pkg-config:arm64 check:arm64 \
-              qemu-user-static
+          dpkg --add-architecture arm64
+          apt-get update
+          apt-get install --no-install-recommends -y \
+              crossbuild-essential-arm64 pkg-config:arm64 gnu-efi:arm64 \
+              libpci-dev:arm64 check:arm64 qemu-user-binfmt
       - name: Install arm dependencies
         if: ${{ matrix.target == 'arm' }}
         run: |
-          sudo dpkg --add-architecture armhf
-          sudo sed -i 's/\(^Signed-By:.*\)/\1\nArchitectures: amd64/g' /etc/apt/sources.list.d/ubuntu.sources
-          sudo sh -c "cat <<EOF > /etc/apt/sources.list.d/ports.sources
-          Types: deb
-          URIs: http://ports.ubuntu.com/ubuntu-ports/
-          Suites: noble noble-updates noble-security
-          Components: main restricted universe multiverse
-          Architectures: armhf
-          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
-          EOF"
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends \
-              autoconf-archive gcc-arm-linux-gnueabihf libc6-dev-armhf-cross \
-              gnu-efi:armhf libpci-dev:armhf pkg-config:armhf check:armhf \
-              qemu-user-static
+          dpkg --add-architecture armhf
+          apt-get update
+          apt-get install --no-install-recommends -y \
+              crossbuild-essential-armhf pkg-config:armhf gnu-efi:armhf \
+              libpci-dev:armhf check:armhf qemu-user-binfmt
       - name: Install riscv64 dependencies
         if: ${{ matrix.target == 'riscv64' }}
         run: |
-          sudo dpkg --add-architecture riscv64
-          sudo sed -i 's/\(^Signed-By:.*\)/\1\nArchitectures: amd64/g' /etc/apt/sources.list.d/ubuntu.sources
-          sudo sh -c "cat <<EOF > /etc/apt/sources.list.d/ports.sources
-          Types: deb
-          URIs: http://ports.ubuntu.com/ubuntu-ports/
-          Suites: noble noble-updates noble-security
-          Components: main restricted universe multiverse
-          Architectures: riscv64
-          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
-          EOF"
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends \
-              autoconf-archive gcc-riscv64-linux-gnu libc6-dev-riscv64-cross \
-              gnu-efi:riscv64 libpci-dev:riscv64 pkg-config:riscv64 check:riscv64 \
-              qemu-user-static
+          dpkg --add-architecture riscv64
+          apt-get update
+          apt-get install --no-install-recommends -y \
+              crossbuild-essential-riscv64 pkg-config:riscv64 gnu-efi:riscv64 \
+              libpci-dev:riscv64 check:riscv64 qemu-user-binfmt
       - name: Install cppcheck
         if: ${{ matrix.target == 'cppcheck' }}
         run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends cppcheck mdm
+          apt-get install --no-install-recommends -y \
+              cppcheck
 
       - name: Prepare build
         run: |
+          mount -t binfmt_misc null /proc/sys/fs/binfmt_misc
           for CONF in $(find /usr/lib/binfmt.d -name "qemu-*.conf" 2>/dev/null); do
               if ! [ -f /proc/sys/fs/binfmt_misc/"$(basename "${CONF%%.conf}")" ]; then
-                  sudo sh -c "cat '$CONF' > /proc/sys/fs/binfmt_misc/register"
+                  sh -c "cat '$CONF' > /proc/sys/fs/binfmt_misc/register"
               fi
           done
           autoreconf -fi
@@ -125,14 +105,14 @@ jobs:
 
       - name: Build amd64
         if: ${{ matrix.target == 'amd64' }}
+        shell: bash
         run: |
-          pushd build >/dev/null
+          cd build
           ../configure
           make check -j $(nproc) V=1
           make check-valgrind -j $(nproc)
-          sudo make install
+          make install
           time bats --tap ../tests
-          popd >/dev/null
       - name: Build i386
         if: ${{ matrix.target == 'i386' }}
         run: |
