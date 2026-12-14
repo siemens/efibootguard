@@ -173,4 +173,6 @@ jobs:
       - name: Dump test logs
         if: failure()
         run: |
-          [ -f build/tools/tests/test-suite.log ] && cat build/tools/tests/test-suite.log
+          if [ -f build/tools/tests/test-suite.log ]; then
+              cat build/tools/tests/test-suite.log
+          fi
