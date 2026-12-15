@@ -2,7 +2,7 @@
 #
 # EFI Boot Guard
 #
-# Copyright (c) Siemens AG, 2021-2023
+# Copyright (c) Siemens AG, 2021-2026
 #
 # Authors:
 #  Claudius Heine <ch@denx.de>
@@ -17,42 +17,43 @@
 ignore=""
 ignore+=" -i tests/fff"
 
+path=${1-$(pwd)}
+
 suppress=""
 # Justified suppressions:
 # Does not belong to the project
 suppress+=" --suppress=*:/usr/include/*"
 suppress+=" --suppress=*:/usr/include/bits/*"
 # Function 'efi_main' is called by efi:
-suppress+=" --suppress=unusedFunction:main.c"
-suppress+=" --suppress=unusedFunction:kernel-stub/main.c"
+suppress+=" --suppress=unusedFunction:$path/main.c"
+suppress+=" --suppress=unusedFunction:$path/kernel-stub/main.c"
 # Usage of register_driver is not understood:
-suppress+=" --suppress=unusedFunction:drivers/watchdog/wdat.c"
+suppress+=" --suppress=unusedFunction:$path/drivers/watchdog/wdat.c"
 # Some functions are defined for API only
-suppress+=" --suppress=unusedFunction:env/env_api.c"
-suppress+=" --suppress=unusedFunction:env/fatvars.c"
-# False positive, ped_device_get_next_custom_fake is used for testing
-suppress+=" --suppress=unusedFunction:tools/tests/fake_devices.c"
+suppress+=" --suppress=unusedFunction:$path/env/env_api.c"
+suppress+=" --suppress=unusedFunction:$path/env/fatvars.c"
+# False positives, functions used for testing
+suppress+=" --suppress=unusedFunction:$path/tools/tests/fake_devices.c"
+suppress+=" --suppress=unusedFunction:$path/tools/tests/test_ebgenv_api.c"
+suppress+=" --suppress=unusedFunction:$path/tools/tests/test_probe_config_file.c"
 # Avoid noise regarding Ignore* or otherwise unused fields
-suppress+=" --suppress=unusedStructMember:kernel-stub/main.c"
-suppress+=" --suppress=unusedStructMember:kernel-stub/fdt.c"
+suppress+=" --suppress=unusedStructMember:$path/kernel-stub/main.c"
+suppress+=" --suppress=unusedStructMember:$path/kernel-stub/fdt.c"
 # Not applicable because of API requirements
-suppress+=" --suppress=constParameterPointer:drivers/watchdog/ipcbx21a.c"
-suppress+=" --suppress=constParameterPointer:drivers/watchdog/ipc4x7e_wdt.c"
-suppress+=" --suppress=constParameterPointer:drivers/watchdog/w83627hf_wdt.c"
-suppress+=" --suppress=constParameterPointer:env/env_api.c"
+suppress+=" --suppress=constParameterPointer:$path/env/env_api.c"
 # Not applicable because of API requirements
-suppress+=" --suppress=constParameterCallback:kernel-stub/initrd.c"
+suppress+=" --suppress=constParameterCallback:$path/drivers/watchdog/ipcbx21a.c"
+suppress+=" --suppress=constParameterCallback:$path/drivers/watchdog/ipc4x7e_wdt.c"
+suppress+=" --suppress=constParameterCallback:$path/drivers/watchdog/w83627hf_wdt.c"
+suppress+=" --suppress=constParameterCallback:$path/kernel-stub/initrd.c"
+suppress+=" --suppress=constParameterCallback:$path/tools/tests/test_ebgenv_api_internal.c"
 
 # Suppressions only needed for older cppcheck
-if [ $( (cppcheck --version | cut -d' ' -f2; echo "2.17") | sort -V | head -1 ) != "2.17" ]; then
-    # Some functions are used by linker wrapping
-    suppress+=" --suppress=unusedFunction:tools/tests/test_probe_config_file.c"
-    suppress+=" --suppress=unusedFunction:tools/tests/test_ebgenv_api.c"
-    # Unclear reasons
-    suppress+=" --suppress=unusedFunction:tools/fat.c"
-    suppress+=" --suppress=unusedFunction:tools/tests/test_uservars.c"
-    suppress+=" --suppress=unusedFunction:tools/tests/test_ebgenv_api.c"
-    suppress+=" --suppress=unusedFunction:tools/tests/test_probe_config_file.c"
+if [ $( (cppcheck --version | cut -d' ' -f2; echo "2.22") | sort -V | head -1 ) != "2.22" ]; then
+    # Not applicable because of API requirements
+    suppress+=" --suppress=constParameterPointer:$path/drivers/watchdog/ipcbx21a.c"
+    suppress+=" --suppress=constParameterPointer:$path/drivers/watchdog/ipc4x7e_wdt.c"
+    suppress+=" --suppress=constParameterPointer:$path/drivers/watchdog/w83627hf_wdt.c"
 fi
 
 enable="--check-level=exhaustive \
@@ -68,11 +69,11 @@ includes="-I . \
           -I /usr/include/linux \
           -I /usr/include/efi \
           -I /usr/include/efi/x86_64 \
-          -I /usr/include/x86_64-linux-gnu \
-          -I /usr/lib/gcc/x86_64-linux-gnu/9/include"
+          -I /usr/include/x86_64-linux-gnu"
 
-cpp_conf="-U__WINT_TYPE__ -U__GNUC__ -DHAVE_WATCHDOGS"
-path=${1-.}
+cpp_conf="-U__WINT_TYPE__ -U__GNUC__ -U__glibc_const_generic \
+          --include=$(dirname "$0")/cppcheck-support.h \
+          -DHAVE_WATCHDOGS"
 
 build_tmp=$(mktemp -d)
 
