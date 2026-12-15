@@ -18,5 +18,5 @@ const VOID *get_fdt_compatible(VOID);
 BOOLEAN match_fdt(const VOID *fdt, const CHAR8 *compatible);
 EFI_STATUS replace_fdt(const VOID *fdt);
 
-VOID install_initrd_loader(VOID *initrd, UINTN initrd_size);
+VOID install_initrd_loader(const VOID *initrd, UINTN initrd_size);
 VOID uninstall_initrd_loader(VOID);

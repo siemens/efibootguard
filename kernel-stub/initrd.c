@@ -87,7 +87,7 @@ static EFIAPI EFI_STATUS initrd_load_file(EFI_LOAD_FILE_PROTOCOL *this,
 	return EFI_SUCCESS;
 }
 
-VOID install_initrd_loader(VOID *initrd, UINTN initrd_size)
+VOID install_initrd_loader(const VOID *initrd, UINTN initrd_size)
 {
 	EFI_STATUS status;
 
