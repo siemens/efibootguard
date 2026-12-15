@@ -85,7 +85,7 @@ static CHAR16 *get_volume_custom_label(EFI_FILE_HANDLE fh)
 	return buffer;
 }
 
-EFI_STATUS get_volumes(VOLUME_DESC **volumes, UINTN *count)
+EFI_STATUS get_volumes(VOLUME_DESC **vlms, UINTN *count)
 {
 	EFI_STATUS status;
 	EFI_HANDLE *handles = NULL;
@@ -95,7 +95,7 @@ EFI_STATUS get_volumes(VOLUME_DESC **volumes, UINTN *count)
 
 	EFI_FILE_HANDLE tmp;
 
-	if (!volumes || !count) {
+	if (!vlms || !count) {
 		ERROR(L"Invalid volume enumeration.\n");
 		return EFI_INVALID_PARAMETER;
 	}
@@ -108,8 +108,8 @@ EFI_STATUS get_volumes(VOLUME_DESC **volumes, UINTN *count)
 	}
 	INFO(L"Found %d handles for file IO\n\n", handleCount);
 
-	*volumes = (VOLUME_DESC *)AllocatePool(sizeof(VOLUME_DESC) * handleCount);
-	if (!*volumes) {
+	*vlms = (VOLUME_DESC *)AllocatePool(sizeof(VOLUME_DESC) * handleCount);
+	if (!*vlms) {
 		ERROR(L"Could not allocate memory for volume descriptors.\n");
 		return EFI_OUT_OF_RESOURCES;
 	}
@@ -141,31 +141,31 @@ EFI_STATUS get_volumes(VOLUME_DESC **volumes, UINTN *count)
 		UINTN target = rootCount;
 		BOOLEAN onbootmedium = IsOnBootMedium(devpath);
 		if (onbootmedium) {
-			CopyMem(&(*volumes)[bootCount + 1], &(*volumes)[bootCount],
+			CopyMem(&(*vlms)[bootCount + 1], &(*vlms)[bootCount],
 				(rootCount - bootCount) * sizeof(VOLUME_DESC));
 			target = bootCount++;
 		}
 
-		(*volumes)[target].root = tmp;
-		(*volumes)[target].devpath = devpath;
-		(*volumes)[target].onbootmedium = onbootmedium;
-		(*volumes)[target].fslabel =
-		    get_volume_label((*volumes)[target].root);
-		(*volumes)[target].fscustomlabel =
-		    get_volume_custom_label((*volumes)[target].root);
+		(*vlms)[target].root = tmp;
+		(*vlms)[target].devpath = devpath;
+		(*vlms)[target].onbootmedium = onbootmedium;
+		(*vlms)[target].fslabel =
+		    get_volume_label((*vlms)[target].root);
+		(*vlms)[target].fscustomlabel =
+		    get_volume_custom_label((*vlms)[target].root);
 
 		rootCount++;
 	}
 
 	for (index = 0; index < rootCount; index++) {
 		INFO(L"Volume %d: ", index);
-		if ((*volumes)[index].onbootmedium) {
+		if ((*vlms)[index].onbootmedium) {
 			INFO(L"(On boot medium) ");
 		}
-		CHAR16 *devpathstr = DevicePathToStr((*volumes)[index].devpath);
+		CHAR16 *devpathstr = DevicePathToStr((*vlms)[index].devpath);
 		INFO(L"%s, LABEL=%s, CLABEL=%s\n",
-		      devpathstr, (*volumes)[index].fslabel,
-		      (*volumes)[index].fscustomlabel);
+		      devpathstr, (*vlms)[index].fslabel,
+		      (*vlms)[index].fscustomlabel);
 		FreePool(devpathstr);
 	}
 
@@ -173,30 +173,30 @@ EFI_STATUS get_volumes(VOLUME_DESC **volumes, UINTN *count)
 	return EFI_SUCCESS;
 }
 
-EFI_STATUS close_volumes(VOLUME_DESC *volumes, UINTN count)
+EFI_STATUS close_volumes(VOLUME_DESC *vlms, UINTN count)
 {
 	EFI_STATUS result = EFI_SUCCESS;
 	UINTN i;
 
-	if (!volumes) {
+	if (!vlms) {
 		ERROR(L"Invalid parameter for closing volumes.\n");
 		return EFI_INVALID_PARAMETER;
 	}
 	for (i = 0; i < count; i++) {
 		EFI_STATUS status;
 
-		if (!volumes[i].root) {
+		if (!vlms[i].root) {
 			ERROR(L"Invalid handle for volume %d.\n", i);
 			result = EFI_INVALID_PARAMETER;
 			continue;
 		}
-		status = volumes[i].root->Close(volumes[i].root);
+		status = vlms[i].root->Close(vlms[i].root);
 		if (EFI_ERROR(status)) {
 			ERROR(L"Could not close volume %d.\n", i);
 			result = EFI_DEVICE_ERROR;
 		}
 	}
-	FreePool(volumes);
+	FreePool(vlms);
 	return result;
 }
 

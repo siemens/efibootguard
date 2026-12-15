@@ -34,8 +34,8 @@ extern CHAR16 *boot_medium_path;
 
 typedef enum { DOSFSLABEL, CUSTOMLABEL, NOLABEL } LABELMODE;
 
-EFI_STATUS get_volumes(VOLUME_DESC **volumes, UINTN *count);
-EFI_STATUS close_volumes(VOLUME_DESC *volumes, UINTN count);
+EFI_STATUS get_volumes(VOLUME_DESC **vlms, UINTN *count);
+EFI_STATUS close_volumes(VOLUME_DESC *vlms, UINTN count);
 EFI_DEVICE_PATH *FileDevicePathFromConfig(EFI_HANDLE device,
 					  CHAR16 *payloadpath);
 CHAR16 *GetMediumPath(const CHAR16 *input);
