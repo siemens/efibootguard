@@ -84,7 +84,7 @@ extern uint32_t bgenv_crc32(uint32_t, const void *, size_t);
 
 extern bool bgenv_init(void);
 extern void bgenv_finalize(void);
-extern BGENV *bgenv_open_by_index(uint32_t index);
+extern BGENV *bgenv_open_by_index(uint32_t idx);
 extern BGENV *bgenv_open_oldest(void);
 extern BGENV *bgenv_open_latest(void);
 extern bool bgenv_write(BGENV *env);

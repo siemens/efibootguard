@@ -200,19 +200,19 @@ void bgenv_finalize(void)
 	initialized = false;
 }
 
-BGENV *bgenv_open_by_index(uint32_t index)
+BGENV *bgenv_open_by_index(uint32_t idx)
 {
 	BGENV *handle;
 
 	/* get config partition by index and allocate handle */
-	if (index >= ENV_NUM_CONFIG_PARTS) {
+	if (idx >= ENV_NUM_CONFIG_PARTS) {
 		return NULL;
 	}
 	if (!(handle = calloc(1, sizeof(BGENV)))) {
 		return NULL;
 	}
-	handle->desc = (void *)&config_parts[index];
-	handle->data = &envdata[index];
+	handle->desc = (void *)&config_parts[idx];
+	handle->data = &envdata[idx];
 	return handle;
 }
 

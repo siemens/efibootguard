@@ -262,10 +262,10 @@ static void dump_latest_env(const struct fields *output_fields, bool raw)
 	bgenv_close(env);
 }
 
-static void dump_env_by_index(uint32_t index, struct fields output_fields,
+static void dump_env_by_index(uint32_t idx, struct fields output_fields,
 			      bool raw)
 {
-	BGENV *env = bgenv_open_by_index(index);
+	BGENV *env = bgenv_open_by_index(idx);
 	if (!env) {
 		fprintf(stderr, "Failed to retrieve latest environment.\n");
 		return;
