@@ -74,6 +74,9 @@ char *get_mountpoint_custom_fake(const char *devpath)
 	/* create a fake environment file
 	 */
 	FILE *temp_env_file = fopen(tempfile, "w");
+	if (!temp_env_file) {
+		goto fake_mountpoint_error;
+	}
 
 	BG_ENVDATA env_data;
 	memset(&env_data, 0, sizeof(BG_ENVDATA));

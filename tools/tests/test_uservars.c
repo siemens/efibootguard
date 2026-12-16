@@ -70,7 +70,7 @@ static uint8_t *put_uservar_record(uint8_t *p, const char *key, uint64_t type,
 START_TEST(bgenv_validate_uservars_type_size)
 {
 	const uint8_t value[8] = { 0 };
-	uint8_t *udata, *p;
+	uint8_t *udata;
 
 	udata = calloc(1, ENV_MEM_USERVARS);
 	ck_assert_ptr_nonnull(udata);
@@ -79,6 +79,7 @@ START_TEST(bgenv_validate_uservars_type_size)
 		for (unsigned int j = 0; j < ARRAY_SIZE(user_bits); j++) {
 			uint64_t type = standard_types[i].type | user_bits[j];
 			uint32_t size = standard_types[i].size;
+			uint8_t *p;
 
 			/* undersized value after a valid uservar */
 			memset(udata, 0, ENV_MEM_USERVARS);
@@ -207,13 +208,13 @@ END_TEST
 START_TEST(bgenv_get_from_manipulated)
 {
 	const char *key = "mykey";
-	uint64_t usertype = 1ULL << 36;
 
 	BG_ENVDATA data = {.ustate = USTATE_OK};
 	/* create a manipulated BGENV (in-memory) */
 	{
 		const char *value = "dummy";
 		size_t value_len = strlen(value);
+		uint64_t usertype = 1ULL << 36;
 		bgenv_set_uservar(data.userdata, key, usertype, value,
 				  value_len);
 		/* get position of payload size */

@@ -271,7 +271,7 @@ END_TEST
 START_TEST(ebgenv_api_internal_bgenv_read)
 {
 	BGENV env;
-	BG_ENVDATA data;
+	BG_ENVDATA data = {};
 
 	env.data = &data;
 
