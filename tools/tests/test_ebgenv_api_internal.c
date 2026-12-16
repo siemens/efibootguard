@@ -28,17 +28,17 @@ static char *devpath = "/dev/nobrain";
 
 Suite *ebg_test_suite(void);
 
-extern bool write_env(CONFIG_PART *, BG_ENVDATA *);
+extern bool write_env(CONFIG_PART *, const BG_ENVDATA *);
 extern EBGENVKEY bgenv_str2enum(char *);
 
-bool write_env_custom_fake(CONFIG_PART *part, BG_ENVDATA *env);
+bool write_env_custom_fake(CONFIG_PART *part, const BG_ENVDATA *env);
 
-bool write_env_custom_fake(CONFIG_PART *part, BG_ENVDATA *env)
+bool write_env_custom_fake(CONFIG_PART *part, const BG_ENVDATA *env)
 {
 	return true;
 }
 
-FAKE_VALUE_FUNC(bool, write_env, CONFIG_PART *, BG_ENVDATA *);
+FAKE_VALUE_FUNC(bool, write_env, CONFIG_PART *, const BG_ENVDATA *);
 
 CONFIG_PART config_parts[ENV_NUM_CONFIG_PARTS];
 BG_ENVDATA envdata[ENV_NUM_CONFIG_PARTS];
